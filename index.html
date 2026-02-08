@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nosso Jogo 💖</title>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ff4e8a, #ff9acb);
+    overflow: hidden;
+    color: white;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    font-size: 28px;
+  }
+
+  #vez {
+    font-size: 18px;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+
+  #pergunta {
+    font-size: 20px;
+    margin-bottom: 25px;
+    min-height: 80px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  #pergunta.fade {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  input {
+    padding: 10px;
+    border-radius: 20px;
+    border: none;
+    margin-bottom: 15px;
+    width: 100%;
+    text-align: center;
+  }
+
+  button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 30px;
+    background: white;
+    color: #ff4e8a;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin: 5px;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+  }
+
+  .heart {
+    position: absolute;
+    bottom: -50px;
+    font-size: 20px;
+    animation: subir 6s linear infinite;
+    opacity: 0.6;
+  }
+
+  @keyframes subir {
+    0% { transform: translateY(0); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-110vh); opacity: 0; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>💖 Nosso Jogo 💖</h1>
+
+  <!-- Início -->
+  <div id="inicio">
+    <input id="nome1" placeholder="Nome do parceiro(a)">
+    <input id="nome2" placeholder="Nome do parceiro(a)">
+    <button onclick="iniciarJogo()">Começar 💕</button>
+  </div>
+
+  <!-- Jogo -->
+  <div id="jogo" style="display:none;">
+    <div id="vez"></div>
+    <div id="pergunta">Clique no botão para começar...</div>
+    <button id="btnPergunta" onclick="proximaPergunta()">Próxima Pergunta 💌</button>
+    <button id="btnReiniciar" onclick="reiniciarJogo()" style="display:none;">
+      Reiniciar 🔁
+    </button>
+  </div>
+</div>
+
+<script>
+const perguntasOriginais = [
+      "Qual foi o momento em que você percebeu que me amava?",
+      "Qual é a sua memória favorita nossa?",
+      "O que eu faço que sempre te faz sorrir?",
+      "Se pudéssemos viajar agora, para onde você iria comigo?",
+      "Qual música combina com a nossa história?",
+      "Qual foi o nosso momento mais engraçado?",
+      "O que você mais admira em mim?",
+      "Se nosso amor fosse um filme, qual seria o nome?",
+      "Qual pequeno detalhe meu você ama em segredo?",
+      "O que você sente quando me abraça?",
+      "O que faria você se sentir ainda mais valorizado(a) neste relacionamento?",
+      "O que significa tempo de qualidade para você?",
+      "O que você aprendeu sobre o amor estando comigo?",
+      "Que tipo de rituais ou rotinas fazem você se sentir próxima/o de mim?",
+      "Qual é o ponto positivo da nossa forma de comunicação? O que poderia ser melhorado?",
+      "O que você acha que ensinamos uns aos outros?",
+      "Que tipo de pai/mãe você quer ser?",
+      "Se enfrentarmos dificuldades no futuro, como você espera que lidemos com elas?",
+      "Que tipo de tradições futuras você deseja criar?",
+      "Você prefere mensagens de texto, ligações ou mensagens de voz?",
+      "Qual é uma tarefa doméstica que você, estranhamente, adora fazer?",
+      "Qual é uma das suas lembranças íntimas favoritas comigo?",
+      "Em que momentos você se sente mais centrado?",
+      "Eu te inspirei a fazer algo de diferente na sua vida?",
+      "O que eu faço que mais te irrita?",
+      "E quais são os defeitos que você tem, mas espera que os seus filhos não tenham?",
+      "O que você jamais deixaria de comer?",
+      "O que significa sucesso para você?",
+      "Gostaria de ser famoso? De que forma?",
+      "O que mais valoriza em um amigo?",
+      "O que você mais gosta no nosso jeito de ser como casal?",
+      "Como você se sentiu no nosso primeiro encontro?",
+      "O que você achava de mim antes de nos conhecermos melhor?",
+      "Qual a coisa mais fofa que já fiz por você?",
+      "Qual é a coisa que você mais gosta em você mesmo?",
+      "Se você pudesse ter qualquer superpoder, qual seria?"
+];
+
+let perguntasRestantes = [];
+let nomes = [];
+let vezAtual = 0;
+
+function iniciarJogo() {
+  const n1 = nome1.value.trim();
+  const n2 = nome2.value.trim();
+
+  if (!n1 || !n2) {
+    alert("Coloque os dois nomes 💖");
+    return;
+  }
+
+  nomes = [n1, n2];
+
+  // Clona e embaralha as perguntas
+  perguntasRestantes = [...perguntasOriginais]
+    .sort(() => Math.random() - 0.5);
+
+  inicio.style.display = "none";
+  jogo.style.display = "block";
+}
+
+function proximaPergunta() {
+  const perguntaEl = pergunta;
+  perguntaEl.classList.add("fade");
+
+  setTimeout(() => {
+
+    if (perguntasRestantes.length === 0) {
+      finalizarJogo();
+      return;
+    }
+
+    const texto = perguntasRestantes.shift();
+
+    vez.innerText = `Vez do(a) ${nomes[vezAtual]} responder:`;
+    perguntaEl.innerText = texto;
+
+    perguntaEl.classList.remove("fade");
+    vezAtual = (vezAtual + 1) % 2;
+
+  }, 400);
+}
+
+function finalizarJogo() {
+  pergunta.classList.remove("fade");
+  pergunta.innerText =
+    "💖 Chegamos ao final da nossa jornada para aprofundar o amor 💖";
+
+  vez.innerText = "";
+  btnPergunta.style.display = "none";
+  btnReiniciar.style.display = "inline-block";
+}
+
+function reiniciarJogo() {
+  jogo.style.display = "none";
+  inicio.style.display = "block";
+
+  nome1.value = "";
+  nome2.value = "";
+
+  btnPergunta.style.display = "inline-block";
+  btnReiniciar.style.display = "none";
+
+  pergunta.innerText = "Clique no botão para começar...";
+  vezAtual = 0;
+}
+
+// Corações
+function criarCoracao() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "💖";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = (15 + Math.random() * 20) + "px";
+  heart.style.animationDuration = (4 + Math.random() * 3) + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 7000);
+}
+
+setInterval(criarCoracao, 800);
+</script>
+
+</body>
+</html>
